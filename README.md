@@ -47,7 +47,7 @@ docker compose --env-file .env -f deploy/docker-compose.yml up -d --build
 docker compose --env-file .env -f deploy/docker-compose.yml exec api node dist/db/seedCli.js
 ```
 
-Mở <http://localhost:8080/admin/>. Bảng dữ liệu được tạo tự động khi API khởi động; lệnh thứ hai chỉ cần chạy một lần.
+Mở <http://localhost:18080/admin/>. Bảng dữ liệu được tạo tự động khi API khởi động; lệnh thứ hai chỉ cần chạy một lần.
 
 **Đang có bản cũ?** Chép `.env` và `mobile/.env` từ thư mục cũ sang, rồi chạy lại lệnh thứ nhất. Dữ liệu và ảnh được giữ nguyên, không cần nạp lại dữ liệu mẫu.
 
@@ -105,9 +105,9 @@ Mở <http://localhost:5173/admin/>.
    cp .env.example .env
    ```
 
-   Mở `mobile/.env`, sửa `EXPO_PUBLIC_API_URL` thành `http://{IP máy tính}:8080` (cách A) hoặc `http://{IP máy tính}:3000` (cách B).
+   Mở `mobile/.env`, sửa `EXPO_PUBLIC_API_URL` thành `http://{IP máy tính}:18080` (cách A) hoặc `http://{IP máy tính}:3000` (cách B).
    `EXPO_PUBLIC_QR_DOMAIN` phải giống `QR_DOMAIN` trong `.env` ở thư mục gốc.
-4. Kiểm tra trước: mở `http://{IP máy tính}:8080/api/health` (cách B: cổng 3000) bằng trình duyệt **trên điện thoại**. Phải thấy `{"status":"ok"}`.
+4. Kiểm tra trước: mở `http://{IP máy tính}:18080/api/health` (cách B: cổng 3000) bằng trình duyệt **trên điện thoại**. Phải thấy `{"status":"ok"}`.
 5. Chạy app:
 
    ```bash
@@ -147,7 +147,7 @@ Trong Expo Go, app **không kêu hay hiện thông báo khi đang đóng**. Thô
 
 ### Trang `/qr/{mã}` và mở thẳng app
 
-- Mở `http://{IP máy tính}:8080/qr/{dãy mã}` trên điện thoại để xem trang dành cho người chưa cài app.
+- Mở `http://{IP máy tính}:18080/qr/{dãy mã}` trên điện thoại để xem trang dành cho người chưa cài app.
 - Nút **Mở app** dùng đường dẫn `qltb://`. **Expo Go không nhận đường dẫn này**; cần bản build riêng (development build), xem [docs/TRIEN-KHAI.md](docs/TRIEN-KHAI.md), Mục 5.
 - Quét bằng camera của điện thoại để mở thẳng app còn cần tên miền thật, HTTPS và khóa ký app, xem Mục 6 của tài liệu đó.
 
@@ -171,7 +171,7 @@ Danh sách đầy đủ nằm ở `backend/src/db/seed.ts`.
 ## 7. Thử web quản trị
 
 1. Đăng nhập, bấm **+ Thêm thiết bị**, điền thông tin rồi **Lưu và cấp mã QR**. Trang chi tiết hiện mã QR.
-2. Sao chép dãy mã dưới hình QR, mở `http://localhost:8080/api/public/equipment/{dãy mã}` (cách B dùng cổng 5173). Kết quả có đúng 4 trường.
+2. Sao chép dãy mã dưới hình QR, mở `http://localhost:18080/api/public/equipment/{dãy mã}` (cách B dùng cổng 5173). Kết quả có đúng 4 trường.
 3. Bấm **Thay mã QR**, xác nhận, rồi tải lại địa chỉ ở bước 2: nhận lỗi "Mã QR không hợp lệ hoặc đã hết hiệu lực".
 4. Bấm **Sửa hồ sơ**, đổi vị trí, ghi lý do, lưu. Mục **Các lần sửa hồ sơ** hiện nội dung trước và sau.
 
@@ -230,13 +230,13 @@ npm test
 Đo tải tra cứu bằng [k6](https://k6.io) với 20 người dùng ảo trong 5 phút, khi hệ thống đang chạy theo cách A và đã có dữ liệu mẫu. Không cần cài k6; thay cổng và mật khẩu cho đúng với `.env`:
 
 ```bash
-docker run --rm -i --add-host host.docker.internal:host-gateway -e BASE_URL=http://host.docker.internal:8080 -e ADMIN_PASSWORD=mat-khau-mau grafana/k6 run - < deploy/load/lookup.js
+docker run --rm -i --add-host host.docker.internal:host-gateway -e BASE_URL=http://host.docker.internal:18080 -e ADMIN_PASSWORD=mat-khau-mau grafana/k6 run - < deploy/load/lookup.js
 ```
 
 PowerShell không có dấu `<`, dùng:
 
 ```powershell
-Get-Content -Raw deploy/load/lookup.js | docker run --rm -i -e BASE_URL=http://host.docker.internal:8080 -e ADMIN_PASSWORD=mat-khau-mau grafana/k6 run -
+Get-Content -Raw deploy/load/lookup.js | docker run --rm -i -e BASE_URL=http://host.docker.internal:18080 -e ADMIN_PASSWORD=mat-khau-mau grafana/k6 run -
 ```
 
 Đạt khi dòng `p(95)<3000` có dấu ✓. Các kịch bản [Maestro](https://maestro.mobile.dev) trong `mobile/.maestro` cần điện thoại có bản app riêng; cách chạy ghi ở đầu từng tệp.
@@ -258,5 +258,5 @@ Get-Content -Raw deploy/load/lookup.js | docker run --rm -i -e BASE_URL=http://h
 | App báo gửi quá nhiều khi đang thử | Mỗi người gửi tối đa 3 phiếu cho một máy trong 10 phút. Đổi máy hoặc chờ tới giờ app báo |
 | App báo mã không hợp lệ dù mã đúng | `EXPO_PUBLIC_QR_DOMAIN` khác `QR_DOMAIN`, hoặc tem in trước khi đổi tên miền |
 | Expo Go báo "You need to be signed in to Expo Go and Expo CLI" | Đăng nhập cùng một tài khoản Expo trong Expo Go và bằng `npx expo login`, rồi chạy lại `npx expo start --go --clear` |
-| `/api/health` trả 404 hoặc 501, không có dòng `Server: nginx` | Chương trình khác đang dùng cổng đó. Đổi `HTTP_PORT` trong `.env` (ví dụ 18080) và cổng trong `mobile/.env` |
+| `/api/health` trả 404 hoặc 501, không có dòng `Server: nginx` | Chương trình khác đang dùng cổng đó. Đổi `HTTP_PORT` trong `.env` (ví dụ 18081) và cổng trong `mobile/.env` |
 | Địa chỉ dưới mã QR của Expo không phải IP Wi-Fi | Đặt biến `REACT_NATIVE_PACKAGER_HOSTNAME` bằng IP Wi-Fi trước khi chạy `npx expo start --go` |
