@@ -1,0 +1,31 @@
+# E2E-02 (phần báo hỏng, không kèm ảnh): mở máy, đăng nhập, gửi phiếu, thấy mã phiếu. Chạy:
+#   maestro test -e QR_UUID={dãy mã trên web quản trị} -e PHONE=0900000201 .maestro/bao-hong.yaml
+# Cần bản development build, Expo Go không nhận đường dẫn qltb://.
+appId: vn.qltb.mobile
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- openLink: qltb://qr/${QR_UUID}
+- extendedWaitUntil:
+    visible: "Tình trạng: .*"
+    timeout: 15000
+- tapOn: "Báo hỏng thiết bị này"
+- tapOn: "Số điện thoại"
+- inputText: ${PHONE}
+- tapOn:
+    text: "Đăng nhập"
+    index: 1
+- extendedWaitUntil:
+    visible: "Người báo: .*"
+    timeout: 15000
+- tapOn: "Cơ khí"
+- tapOn: "Mô tả sự cố"
+- inputText: "May ket giay"
+- tapOn: "Loại sự cố"
+- scrollUntilVisible:
+    element: "Gửi báo hỏng"
+- tapOn: "Gửi báo hỏng"
+- extendedWaitUntil:
+    visible: "SC-.*"
+    timeout: 30000

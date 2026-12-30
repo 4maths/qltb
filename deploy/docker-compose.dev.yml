@@ -1,0 +1,17 @@
+# Chỉ chạy PostgreSQL, dùng khi chạy API và web trực tiếp trên máy để phát triển.
+name: qltb-dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-qltb}
+      POSTGRES_USER: ${DB_USER:-qltb}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Hãy đặt DB_PASSWORD trong tệp .env}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+volumes:
+  postgres-data:

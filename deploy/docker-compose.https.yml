@@ -1,0 +1,27 @@
+# Dùng thật với tên miền và HTTPS, ghép thêm vào docker-compose.yml. Hướng dẫn: docs/TRIEN-KHAI.md.
+services:
+  nginx:
+    environment:
+      QR_DOMAIN: ${QR_DOMAIN:?Hãy đặt QR_DOMAIN trong tệp .env}
+      # Chỉ thay biến này, giữ nguyên các biến riêng của Nginx.
+      NGINX_ENVSUBST_FILTER: ^QR_DOMAIN$$
+    ports: !override
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx-https.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ../certs:/etc/nginx/certs:ro
+      - acme:/var/www/acme:ro
+
+  # Chỉ chạy khi được gọi, để xin và gia hạn chứng chỉ miễn phí của Let's Encrypt.
+  certbot:
+    image: certbot/certbot
+    profiles: [certbot]
+    volumes:
+      - ../certs:/certs
+      - acme:/var/www/acme
+      - letsencrypt:/etc/letsencrypt
+
+volumes:
+  acme:
+  letsencrypt:

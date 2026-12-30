@@ -1,0 +1,7 @@
+# Thay cho .gitignore khi gửi mã lên EAS: giữ lại .env và hai tệp cấu hình Firebase vì bản dựng cần chúng.
+node_modules/
+.expo/
+dist/
+/android/
+/ios/
+*.log

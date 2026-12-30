@@ -1,0 +1,17 @@
+# E2E-01, E2E-03 (phần app): mở trang thiết bị bằng đường dẫn. Chạy:
+#   maestro test -e QR_UUID={dãy mã trên web quản trị} .maestro/tra-cuu.yaml
+# E2E-03, sau khi máy đã được báo hỏng: thêm -e STATUS="Có sự cố".
+# Cần bản development build, Expo Go không nhận đường dẫn qltb://.
+appId: vn.qltb.mobile
+env:
+  STATUS: ${STATUS || ".*"}
+---
+- launchApp
+- openLink: qltb://qr/${QR_UUID}
+- extendedWaitUntil:
+    visible: "Tình trạng: ${STATUS}"
+    timeout: 15000
+- assertVisible: "Đơn vị: .*"
+- assertVisible: "Vị trí: .*"
+- tapOn: "Quét mã khác"
+- assertVisible: "Quét mã"

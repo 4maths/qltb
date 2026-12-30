@@ -1,0 +1,95 @@
+name: qltb
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-qltb}
+      POSTGRES_USER: ${DB_USER:-qltb}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Hãy đặt DB_PASSWORD trong tệp .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-qltb}
+      DB_USER: ${DB_USER:-qltb}
+      DB_PASSWORD: ${DB_PASSWORD}
+      PORT: 3000
+      TRUST_PROXY: 1
+      JWT_SECRET: ${JWT_SECRET:?Hãy đặt JWT_SECRET trong tệp .env}
+      ADMIN_SESSION_HOURS: ${ADMIN_SESSION_HOURS:-8}
+      APP_SESSION_DAYS: ${APP_SESSION_DAYS:-90}
+      LOGIN_MAX_FAILURES: ${LOGIN_MAX_FAILURES:-10}
+      QR_DOMAIN: ${QR_DOMAIN:?Hãy đặt QR_DOMAIN trong tệp .env}
+      ANDROID_APP_URL: ${ANDROID_APP_URL:-}
+      IOS_APP_URL: ${IOS_APP_URL:-}
+      APP_ID: ${APP_ID:-vn.qltb.mobile}
+      ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      FILE_STORAGE: disk
+      UPLOAD_DIR: /data/uploads
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # Đọc outbox_events và gửi thông báo, tách khỏi API để lỗi gửi không ảnh hưởng việc đóng phiếu.
+  notification-worker:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    command: ["node", "dist/worker.js"]
+    init: true
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-qltb}
+      DB_USER: ${DB_USER:-qltb}
+      DB_PASSWORD: ${DB_PASSWORD}
+      NOTIFICATION_GATEWAY: ${NOTIFICATION_GATEWAY:-mock}
+      WORKER_POLL_SECONDS: ${WORKER_POLL_SECONDS:-2}
+      FCM_SERVICE_ACCOUNT_FILE: /secrets/firebase-service-account.json
+    volumes:
+      # Tệp khóa Firebase, chỉ tiến trình này đọc được.
+      - ../secrets:/secrets:ro
+    # API tạo bảng khi khởi động nên phải chạy trước.
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Dịch vụ duy nhất mở cổng ra ngoài.
+  nginx:
+    build:
+      context: ..
+      dockerfile: deploy/nginx.Dockerfile
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  uploads:

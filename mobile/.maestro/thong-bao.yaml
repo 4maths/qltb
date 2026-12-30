@@ -1,0 +1,23 @@
+# E2E-04 (phần app): sau khi cán bộ đóng phiếu trên web, người dùng thấy thông báo và mở được chi tiết. Chạy:
+#   maestro test -e PHONE=0900000201 -e CONTENT="Máy in HP LaserJet M404 đã dùng lại được" .maestro/thong-bao.yaml
+# Cần bản development build có mã ứng dụng dưới đây.
+appId: vn.qltb.mobile
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    permissions:
+      camera: allow
+      notifications: allow
+- tapOn: "Thông báo.*"
+- tapOn: "Đăng nhập"
+- tapOn: "Số điện thoại"
+- inputText: ${PHONE}
+- tapOn:
+    text: "Đăng nhập"
+    index: 1
+- extendedWaitUntil:
+    visible: ".*${CONTENT}"
+    timeout: 15000
+- tapOn: ".*${CONTENT}"
+- assertVisible: "Tình trạng hiện nay: .*"

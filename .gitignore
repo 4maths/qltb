@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+*.log
+coverage/
+test-results/
+playwright-report/
+uploads/
+.expo/
+secrets/
+certs/
+google-services.json
+GoogleService-Info.plist
+/mobile/android/
+/mobile/ios/
