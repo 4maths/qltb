@@ -252,10 +252,11 @@ Get-Content -Raw deploy/load/lookup.js | docker run --rm -i -e BASE_URL=http://h
 | Web báo "Hệ thống gặp lỗi" ở cách B | API chưa chạy. Xem cửa sổ dòng lệnh của `backend` |
 | Đăng nhập báo sai quá nhiều lần | Chờ 15 phút, hoặc khởi động lại API khi đang phát triển |
 | App báo "Chưa lấy được dữ liệu" | Làm lại bước 4 của Mục 5. Nếu trình duyệt điện thoại cũng không mở được: sai IP, khác Wi-Fi, hoặc tường lửa máy tính chặn cổng |
-| Sửa `mobile/.env` mà app không đổi | Dừng rồi chạy `npx expo start --clear` |
+| Sửa `mobile/.env` mà app không đổi | Dừng rồi chạy `npx expo start --go --clear` |
+| Quét mã trong cửa sổ dòng lệnh, camera báo không có dữ liệu | Điện thoại phải cài Expo Go, và lệnh chạy phải có `--go` (`npm start` đã có sẵn). Dòng dưới mã phải là `exp://`, không phải `exp+qltb://` |
 | Expo Go báo không hỗ trợ phiên bản SDK | Cập nhật Expo Go; nếu vẫn không được thì tải bản SDK 58 tại <https://expo.dev/go> |
 | App báo gửi quá nhiều khi đang thử | Mỗi người gửi tối đa 3 phiếu cho một máy trong 10 phút. Đổi máy hoặc chờ tới giờ app báo |
 | App báo mã không hợp lệ dù mã đúng | `EXPO_PUBLIC_QR_DOMAIN` khác `QR_DOMAIN`, hoặc tem in trước khi đổi tên miền |
-| Expo Go báo "You need to be signed in to Expo Go and Expo CLI" | Đăng nhập cùng một tài khoản Expo trong Expo Go và bằng `npx expo login`, rồi chạy lại `npx expo start --clear` |
+| Expo Go báo "You need to be signed in to Expo Go and Expo CLI" | Đăng nhập cùng một tài khoản Expo trong Expo Go và bằng `npx expo login`, rồi chạy lại `npx expo start --go --clear` |
 | `/api/health` trả 404 hoặc 501, không có dòng `Server: nginx` | Chương trình khác đang dùng cổng đó. Đổi `HTTP_PORT` trong `.env` (ví dụ 18080) và cổng trong `mobile/.env` |
-| Địa chỉ dưới mã QR của Expo không phải IP Wi-Fi | Đặt biến `REACT_NATIVE_PACKAGER_HOSTNAME` bằng IP Wi-Fi trước khi chạy `npx expo start` |
+| Địa chỉ dưới mã QR của Expo không phải IP Wi-Fi | Đặt biến `REACT_NATIVE_PACKAGER_HOSTNAME` bằng IP Wi-Fi trước khi chạy `npx expo start --go` |
